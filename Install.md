@@ -5,14 +5,16 @@ Typically, pyodbc is installed like any other Python package by running:
 `pip install pyodbc`
 
 from a Windows DOS prompt or Unix shell.  See the pip [documentation](https://pip.pypa.io/en/latest/user_guide.html "pip user guide") for more details about the pip utility.  However you may find you get this error:
-    
-    $ pip install pyodbc
-    Downloading/unpacking pyodbc
-      Could not find any downloads that satisfy the requirement pyodbc
-      Some externally hosted files were ignored (use --allow-external pyodbc to allow).
-    Cleaning up...
-    No distributions at all found for pyodbc
-    $
+
+```
+$ pip install pyodbc
+Downloading/unpacking pyodbc
+  Could not find any downloads that satisfy the requirement pyodbc
+  Some externally hosted files were ignored (use --allow-external pyodbc to allow).
+Cleaning up...
+No distributions at all found for pyodbc
+$
+```
     
 In which case, try:
 
