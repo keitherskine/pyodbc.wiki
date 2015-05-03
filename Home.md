@@ -12,3 +12,4 @@ There is a pyodbc group: http://groups.google.com/group/pyodbc available for que
   * [Connection](Connection)
   * [Cursor](Cursor)
   * [Row](Row)
+  * [Exceptions](Exceptions)
