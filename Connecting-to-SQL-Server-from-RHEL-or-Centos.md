@@ -1,17 +1,16 @@
-### Install unixODBC ###
+#### Install unixODBC
 
 See http://msdn.microsoft.com/en-us/library/hh568449.aspx for reference.
 
-It should be noted that version 2.3.0 of unixODBC has some significant bugs in it, in particular concerning multiple connections to the same database which can cause segmentation faults. Hence best install the latest version, 2.3.2 (as of April 2015).  
-
+Microsoft specify that unixODBC version 2.3.0 should be installed with their Linux driver.  It should be noted however that version 2.3.0 has some significant bugs in it, in particular concerning multiple connections to the same database. That specific unixODBC issue can cause segmentation faults in your Python code. Hence, if you are using multiple concurrent database connections, you may want to consider installing the latest version of unixODBC instead, (version 2.3.2 as of April 2015). The rest of these instructions assume that is the case.
 ```bash
-# remove any existing unixODBC drivers
-sudo rm /usr/lib64/libodbc*
-
 # download and unzip the unixODBC driver
 curl -O 'ftp://ftp.unixodbc.org/pub/unixODBC/unixODBC-2.3.2.tar.gz'
 tar -xz -f unixODBC-2.3.2.tar.gz
 cd unixODBC-2.3.2
+
+# remove any existing unixODBC drivers
+sudo rm /usr/lib64/libodbc*
 
 # install the unixODBC driver
 # note, adding "--enable-stats=no" here is not specified by Microsoft
@@ -26,9 +25,7 @@ sudo ln -s libodbccr.so.2   libodbccr.so.1
 sudo ln -s libodbcinst.so.2 libodbcinst.so.1
 sudo ln -s libodbc.so.2     libodbc.so.1
 ```
-
 Check the unixODBC installation with the following:
-
 ```bash
 ls -l /usr/lib64/libodbc*
 odbc_config --version --longodbcversion --cflags --ulen --libs --odbcinstini --odbcini
@@ -36,7 +33,7 @@ odbcinst -j
 isql --version
 ```
 
-### Install the Microsoft ODBC Driver for Linux ###
+#### Install the Microsoft ODBC Driver for Linux
 
 See http://msdn.microsoft.com/en-us/library/hh568454.aspx for reference.
 
@@ -67,7 +64,7 @@ Trace       = No
 Server      = mydbserver.mycompany.com
 ```
     
-In that file, leave the 'Driver' line exactly as specified above, but modify the rest of the file as you prefer.  Then run the following:
+In that file, leave the 'Driver' line exactly as specified above, but modify the rest of the file as necessary.  Then run the following commands:
 
 ```bash
 # register the SQL Server database DSN information in /etc/odbc.ini
@@ -77,12 +74,10 @@ sudo odbcinst -i -s -f /path/to/your/temporary/dsn/file -l
 cat /etc/odbc.ini   # should contain a section called [MySSQLServerDatabase]
 ```
 
-### Test the Connection ###
+#### Test the Connection
 
-Try the connection to your database with Python code something like the following:
+Try the connection to your database with something like this:
 
-```python
-import pyodbc
-cnxn = pyodbc.connect('DSN=MySSQLServerDatabase;UID=myuid;PWD=mypwd', autocommit=True)
-cnxn.close()
+```bash
+python -c "import pyodbc; print(pyodbc.connect('DSN=MySSQLServerDatabase;UID=myuid;PWD=mypwd'))"
 ```
