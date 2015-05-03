@@ -3,14 +3,20 @@ Cursors represent a database cursor (and map to ODBC HSTMTs), which is used to m
 ### attributes
 
 #### description
-This read-only attribute is a list of 7-item tuples, each containing (name, type_code, display_size, internal_size, precision, scale, null_ok). pyodbc only provides values for name, type_code, internal_size, and null_ok. The other values are set to None.
+This read-only attribute is a list of 7-item tuples, one tuple for each column returned by the last select statement.  Each tuple contains:
 
-This attribute will be None for operations that do not return rows or if one of the execute methods has not been called.
+1. column name (or alias if present)
+1. type code
+1. display size (pyodbc does not set this value)
+1. internal size (in bytes)
+1. precision
+1. scale
+1. nullable (True/False)
 
-The type_code member is the class type used to create the Python objects when reading rows. For example, a varchar column's type will be str.
+This attribute will be None for operations that do not return rows or if one of the execute methods has not been called.  The 'column name' value will be the alias of the column, if it is aliased. The 'type code' value is the class type used to create the Python objects when reading rows. For example, a varchar column's type will be str.
 
 #### rowcount
-The number of rows modified by the previous DDL statement.
+The number of rows modified by the previous SQL statement.
 
 This is -1 if no SQL has been executed or if the number of rows is unknown. Note that it is not uncommon for databases to report -1 after a select statement for performance reasons. (The exact number may not be known before the first records are returned to the application.)
 
@@ -39,7 +45,7 @@ rows = cursor.execute("select * from tmp").fetchall()
 count = cursor.execute("update users set last_logon=? where user_id=?", now, user_id).rowcount
 count = cursor.execute("delete from users where user_id=1").rowcount
 ```
-As suggested in the DB API, the last prepared statement is kept and reused if you execute the same SQL again, makingexecuting the same SQL with different parameters will be more efficient.
+As suggested in the DB API, the last prepared statement is kept and reused if you execute the same SQL again, making executing the same SQL with different parameters will be more efficient.
 
 #### executemany()
 cursor.executemany(sql, seq_of_parameters) --> None
