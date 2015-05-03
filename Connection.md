@@ -1,4 +1,4 @@
-## Overview
+### Overview
 
 Connection objects manage connections to the database. Each manages a single ODBC HDBC (database connection handle).
 
@@ -8,7 +8,7 @@ Connections are created through the module's `connect()` function, e.g.:
 
 For reference, the Python DB API for connections is [here](https://www.python.org/dev/peps/pep-0249/#connection-objects).
 
-## Attributes
+### Attributes
 #### autocommit
 True if the connection is in autocommit mode, False otherwise. As per the [Python DB API](https://www.python.org/dev/peps/pep-0249/), the default value is False (even though the standard ODBC default value is [True](https://msdn.microsoft.com/en-us/library/ms131281.aspx)). This value can be changed on a connection dynamically, and all subsequent SQL statements will use the new setting.
 
@@ -22,7 +22,7 @@ The timeout is applied to all cursors created by the connection, so it cannot be
 
 Note, this attribute affects only SQL queries. To set the timeout for the actual connection process, use the `timeout` keyword of the `pyodbc.connect()` function.
 
-## Functions
+### Functions
 #### cursor()
 
 Returns a new Cursor object using the connection.
@@ -89,21 +89,38 @@ Register an output converter function that will be called whenever a value with 
 
 Removes all output converter functions.
 
-## Using connection objects with the Python context manager
-The Python context manager construction can be used with connection objects, e.g.:
+### Database Transaction Management
 
-    with pyodbc.connect('mydsn') as cnxn:
-        do_stuff
-    
-This is the equivalent of:
+It is important to understand that database transactions are never explicitly started or ended when using pyodbc.  A database transaction is implicitly opened when a Connection object is created (with `pyodbc.connect()`) and the transaction is committed or rolled-back using `commit()` or `rollback()` on the connection. Bear in mind too, that each database transaction may include the effects of multiple SQL statements, where each SQL statement is executed using the `Cursor.execute()` function.  Hence, the equivalent of the following SQL:
+```
+BEGIN TRANSACTION
+  UPDATE T1 SET ...
+  DELETE FROM T1 WHERE ...
+  INSERT INTO T1 VALUES ...
+END TRANSACTION
+```
+in Python would be:
+```python
+# it's important that autocommit is set False on the connection (although that isal
+cnxn = pyodbc.connect('mydsn', autocommit=False)
+crsr = cnxn.cursor()
+crsr.execute("UPDATE T1 SET ...")
+crsr.execute("DELETE FROM T1 WHERE ...")
+crsr.execute("INSERT INTO T1 VALUES ...")
+cnxn.commit()
+```
+As you can see, transactions are managed from the Connection level, not the Cursor level.  There is a convenience function `commit()` on the Cursor object but that simply calls `commit()` on the cursor's parent Connection object.  When `commit()` is called on a connection, all executed SQL statements from ALL the cursors on that connection are committed (similarly for `rollback()`).  When Connection objects go out of scope, they are automatically deleted, and that deletion process includes issuing a `rollback()` on the connection.
 
-    cnxn = pyodbc.connect('mydsn')
+### Using connection objects with the Python context manager
+The Python context manager construction can be used with connection objects, for example:
+```python
+with pyodbc.connect('mydsn') as cnxn:
     do_stuff
-    if not cnxn.autocommit:
-        cnxn.commit()  
-
-Note, with the context manager syntax:
-
-- the connection object is not closed when the context manager is exited
-- in the event of an exception being propagated during "do_stuff" (for any reason), the transactions for the connection are not explicitly rolled back (assuming autocommit is off), but they will be when the connection object is eventually closed or deleted
-- if no exception occurs during "do_stuff" and autocommit is off, a commit is issued anyway, i.e there is an implicit commit when the context manager is exited
+```    
+This is the equivalent of:
+```python
+cnxn = pyodbc.connect('mydsn')
+do_stuff
+if not cnxn.autocommit:
+    cnxn.commit()  
+```
