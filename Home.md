@@ -13,3 +13,4 @@ There is a pyodbc group: http://groups.google.com/group/pyodbc available for que
   * [Cursor](Cursor)
   * [Row](Row)
   * [Exceptions](Exceptions)
+* [Building the pyodbc module from source code](Building-pyodbc-from-source)
