@@ -3,6 +3,7 @@ Currently pyodbc's bug list is maintained at the project's Google Code site: htt
 There is a pyodbc group: http://groups.google.com/group/pyodbc available for questions, suggestions, etc.
 
 ## Table of Contents
+* [Release notes](Release-Notes)
 * [Installing pyodbc](Install)
 * [Getting started](Getting-started)
 * [Connecting to databases](Connecting-to-databases)
@@ -13,4 +14,6 @@ There is a pyodbc group: http://groups.google.com/group/pyodbc available for que
   * [Cursor](Cursor)
   * [Row](Row)
   * [Exceptions](Exceptions)
+* [Data type conversions Python/ODBC](Data-Types)
+* [Features beyond the DB API](Features-beyond-DB-API-2.0)
 * [Building the pyodbc module from source code](Building-pyodbc-from-source)
