@@ -10,11 +10,11 @@ Make a connection using a DSN. Since DSNs usually don't store passwords, you'll 
 cnxn = pyodbc.connect('DSN=test;PWD=password')
 cursor = cnxn.cursor()
 ```
-There are lots of options when connecting, so see the connect function and ConnectionStrings for more details.
+There are lots of options when connecting, so see the [pyodbc.connect()](../module#connect) function and the [Connecting to databases](../Connecting-to-databases) Wiki section for more details.
 
 ### Selecting Some Data
 #### Select Basics
-All SQL statements are executed using the cursor.execute function. If the statement returns rows, such as a select statement, you can retrieve them using the Cursor fetch functions (fetchone, fetchall, fetchmany). If there are no rows, fetchone will return None; fetchall and fetchmany will both return empty lists.
+All SQL statements are executed using the cursor.execute() function. If the statement returns rows, such as a select statement, you can retrieve them using the Cursor fetch functions - fetchone(), fetchall(), fetchmany(). If there are no rows, fetchone() will return None; fetchall() and fetchmany() will both return empty lists.
 ```python
 cursor.execute("select user_id, user_name from users")
 row = cursor.fetchone()
@@ -49,7 +49,7 @@ cursor.execute("select user_id, user_name from users"):
 for row in cursor:
     print(row.user_id, row.user_name)
 ```
-Since cursor.execute always returns the cursor, you can simplify this even more:
+Since cursor.execute() always returns the cursor, you can simplify this even more:
 ```python
 for row in cursor.execute("select user_id, user_name from users"):
     print(row.user_id, row.user_name)
@@ -68,7 +68,7 @@ or use line continuations (but don't forget a space at the end of each string):
 cursor.execute("select user_id, user_name " \
                "from users " \
                "where last_logon < '2001-01-01' " \
-                  "and bill_overdue = 'y'")
+                 "and bill_overdue = 'y'")
 ```
 #### Parameters
 ODBC supports parameters using a question mark as a place holder in the SQL. You provide the values for the question marks by passing them after the SQL:
@@ -91,13 +91,8 @@ cursor.execute("""
                   and bill_overdue = ?
                """, ['2001-01-01', 'y'])
 ```
-```python
-cursor.execute("select count(*) as user_count from users where age > ?", 21)
-row = cursor.fetchone()
-print('%d users' % row.user_count)
-```
 ### Inserting Data
-To insert data, pass the insert SQL to Cursor.execute, along with any parameters necessary:
+To insert data, pass the insert SQL to Cursor.execute(), along with any parameters necessary:
 ```python
 cursor.execute("insert into products(id, name) values ('pyodbc', 'awesome library')")
 cnxn.commit()
@@ -115,7 +110,7 @@ cursor.execute("delete from products where id <> ?", 'pyodbc')
 print(cursor.rowcount, 'products deleted')
 cnxn.commit()
 ```
-Since execute always returns the cursor, you will sometimes see code like this. (Notice the rowcount on the end.)
+Since execute() always returns the cursor, you will sometimes see code like this. (Notice rowcount on the end.)
 ```python
 deleted = cursor.execute("delete from products where id <> 'pyodbc'").rowcount
 cnxn.commit()
@@ -127,13 +122,10 @@ Since single quotes are valid in SQL, use double quotes to surround your SQL:
 ```python
 deleted = cursor.execute("delete from products where id <> 'pyodbc'").rowcount
 ```
-If you are using triple quotes, you can use either:
+It's also worthwhile considering using 'raw' strings for your SQL to avoid any inadvertent escaping (unless you really do want to specify control characters):
 ```python
-deleted = cursor.execute("""
-                         delete
-                           from products
-                          where id <> 'pyodbc'
-                         """).rowcount
+cursor.execute("delete from products where name like '%bad\name%'") # Python will convert \n to 'new line'!
+cursor.execute(r"delete from products where name like '%bad\name%'") # no escaping
 ```
 Some databases (e.g. SQL Server) do not generate column names for calculations, in which case you need to access the columns by index. You can also use the 'as' keyword to name columns (the "as user_count" in the SQL below).
 ```python
@@ -145,8 +137,8 @@ If there is only 1 value you need, you can put the fetch of the row and the extr
 count = cursor.execute("select count(*) from users").fetchone()[0]
 print('%s users' % count)
 ```
-This will not work if the first column can be NULL! In that case, fetchone() will return None and you'll get a cryptic error about NoneType not supporting indexing. If there is a default value, often you can is ISNULL or coalesce to convert NULLs to default values directly in the SQL:
+This will not work if the first column can be NULL! In that case, fetchone() will return None and you'll get a cryptic error about NoneType not supporting indexing. If there is a default value, often you can use ISNULL or COALESCE to convert NULLs to default values directly in the SQL:
 ```python
-maxid = cursor.execute("select coalesce(max(id), 0) from users").fetchone()[0]
+maxid = cursor.execute("select isnull(max(id), 0) from users").fetchone()[0]
 ```
-In this example, coalesce(max(id), 0) causes the selected value to be 0 if max(id) returns NULL.
+In this example, isnull(max(id), 0) causes the selected value to be 0 if max(id) returns NULL.
