@@ -111,7 +111,7 @@ The Python context manager syntax can be used with Connection objects, and the f
 with pyodbc.connect('mydsn') as cnxn:
     do_stuff
 ```    
-is entirely the equivalent of:
+is exactly equivalent to:
 ```python
 cnxn = pyodbc.connect('mydsn')
 do_stuff
