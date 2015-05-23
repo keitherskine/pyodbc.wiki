@@ -283,3 +283,17 @@ Executes [SQLGetTypeInfo](http://msdn.microsoft.com/en-us/library/ms714632%28VS.
 1. sql_datetime_sub
 1. num_prec_radix
 1. interval_precision
+
+### Cursor objects and the Python context manager syntax
+The Python context manager syntax can be used with Cursor objects, and the following code:
+```python
+with cnxn.cursor() as crsr:
+    do_stuff
+```    
+is exactly equivalent to:
+```python
+crsr = cnxn.cursor()
+do_stuff
+if not cnxn.autocommit:
+    cnxn.commit()  
+```
