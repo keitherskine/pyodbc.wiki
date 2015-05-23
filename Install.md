@@ -6,23 +6,7 @@ Typically, pyodbc is installed like any other Python package by running:
 
 from a Windows DOS prompt or Unix shell.  See the pip [documentation](https://pip.pypa.io/en/latest/user_guide.html "pip user guide") for more details about the pip utility.
 
-It is recommended that you consider using Python virtual environments before installing pyodbc.
-
-When installing, you may find you get this error:
-```
-$ pip install pyodbc
-Downloading/unpacking pyodbc
-  Could not find any downloads that satisfy the requirement pyodbc
-  Some externally hosted files were ignored (use --allow-external pyodbc to allow).
-Cleaning up...
-No distributions at all found for pyodbc
-$
-```
-In which case, try:
-
-`pip install pyodbc --allow-unverified pyodbc`
-
-You will get some warning messages, but it should work.
+As always when installing modules, you should consider using [Python virtual environments](http://docs.python-guide.org/en/latest/dev/virtualenvs/).
 
 #### Windows
 
