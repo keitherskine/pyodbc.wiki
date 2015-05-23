@@ -1,3 +1,14 @@
+### 3.0.10 - 2015-04-29
+Fix for 64-bit int problems and decimal problems.
+
+Fix for issue [#42](https://github.com/mkleehammer/pyodbc/issues/42).
+
+### 3.0.9 - 2015-04-26
+Fix Windows compile error.
+
+### 3.0.8 - 2015-04-24
+Assume unixODBC on OS X.
+
 ### 3.0.7 - 2013-05-19
 Added context manager support to Cursor.
 
