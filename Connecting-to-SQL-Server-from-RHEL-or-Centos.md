@@ -1,15 +1,17 @@
+Microsoft provide a database driver specifically for Red Hat Enterprise (https://msdn.microsoft.com/en-us/library/hh568451.aspx) to connect to SQL Server.  CentOS is derived from Red Hat so the driver works for CentOS as well.  This driver uses unixODBC as its driver manager, not FreeTDS or iODBC.  The driver and driver manager must be installed globally on your server (don't try installing in a Python virtual environment), as follows:
+
 #### Install unixODBC
 
 See http://msdn.microsoft.com/en-us/library/hh568449.aspx for reference.
 
-Microsoft specify that unixODBC version 2.3.0 should be installed with their Linux driver.  It should be noted however that version 2.3.0 has some significant bugs in it, in particular concerning multiple connections to the same database. That specific unixODBC issue can cause segmentation faults in your Python code. Hence, if you are using multiple concurrent database connections, you may want to consider installing the latest version of unixODBC instead, (version 2.3.2 as of April 2015). The rest of these instructions assume that is the case.
+Microsoft specifies that unixODBC version 2.3.0 should be installed with their driver.  You should be aware that version 2.3.0 has some significant bugs in it, particularly when making multiple connections to the same database. That specific issue (see "Driver version was not being held when a second connection was made to the driver" on http://www.unixodbc.org/), fixed in 2.3.1, can cause segmentation faults in your Python code. Hence, if you are using multiple concurrent database connections, you may want to consider installing the latest version of unixODBC instead, (version 2.3.2 as of April 2015). The rest of these instructions assume that is the case.
 ```bash
 # download and unzip the unixODBC driver
 curl -O 'ftp://ftp.unixodbc.org/pub/unixODBC/unixODBC-2.3.2.tar.gz'
 tar -xz -f unixODBC-2.3.2.tar.gz
 cd unixODBC-2.3.2
 
-# remove any existing unixODBC drivers
+# remove any existing unixODBC drivers - be careful with 'sudo rm'!
 sudo rm /usr/lib64/libodbc*
 
 # install the unixODBC driver
@@ -57,7 +59,7 @@ cat /etc/odbcinst.ini   # should contain a section called [ODBC Driver 11 for SQ
 Prepare a file for defining the DSN to your database with a temporary file something like this:    
 
 ```
-[MySSQLServerDatabase]
+[MySQLServerDatabase]
 Driver      = ODBC Driver 11 for SQL Server
 Description = My MS SQL Server
 Trace       = No
@@ -71,7 +73,7 @@ In that file, leave the 'Driver' line exactly as specified above, but modify the
 sudo odbcinst -i -s -f /path/to/your/temporary/dsn/file -l
 
 # check the DSN installation with:
-cat /etc/odbc.ini   # should contain a section called [MySSQLServerDatabase]
+cat /etc/odbc.ini   # should contain a section called [MySQLServerDatabase]
 ```
 
 #### Test the Connection
@@ -79,5 +81,5 @@ cat /etc/odbc.ini   # should contain a section called [MySSQLServerDatabase]
 Try the connection to your database with something like this:
 
 ```bash
-python -c "import pyodbc; print(pyodbc.connect('DSN=MySSQLServerDatabase;UID=myuid;PWD=mypwd'))"
+python -c "import pyodbc; print(pyodbc.connect('DSN=MySQLServerDatabase;UID=myuid;PWD=mypwd'))"
 ```
